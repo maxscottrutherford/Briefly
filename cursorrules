@@ -1,0 +1,62 @@
+# Briefly — Cursor Rules
+
+## Project Overview
+Briefly is an AI research agent web app. Users paste a URL or raw text, and an
+agent ingests it, runs a RAG pipeline, and returns a structured briefing. Built with
+Next.js App Router, TypeScript, Vercel AI SDK, OpenAI, and Pinecone.
+
+---
+
+## Language & Types
+- Always use TypeScript. Strict mode is on — never use `any`.
+- Define explicit types and interfaces for all props, API payloads, and function signatures.
+- Keep types co-located with their feature unless shared across 3+ files, in which case put them in `types/`.
+
+## Framework & Routing
+- Use Next.js App Router only. No Pages Router patterns.
+- All API routes go in `app/api/[route]/route.ts`.
+- All pages go in `app/[page]/page.tsx`.
+- All reusable components go in `components/`.
+- All RAG/agent/pipeline logic goes in `lib/`.
+
+## AI & Streaming
+- Use the Vercel AI SDK (`ai` package) for all AI logic — streaming, tool calling, and useChat hooks.
+- Never use LangChain in this project.
+- All OpenAI calls go through the Vercel AI SDK wrappers, not the raw OpenAI SDK.
+- Always stream responses — never wait for a full completion before rendering.
+- Use the `useChat` or `useCompletion` hook on the frontend to consume streamed output.
+
+## RAG Pipeline
+- Chunking, embedding, and upserting logic lives in `lib/ingest.ts`.
+- Retrieval logic lives in `lib/retrieve.ts`.
+- Pinecone client initialization lives in `lib/pinecone.ts` and is a singleton.
+- Embeddings always use `text-embedding-3-small`.
+- Always retrieve top 5 chunks unless there is a specific reason to change this.
+
+## Agent
+- Agent tool definitions live in `lib/tools.ts`.
+- The agent loop is invoked from `app/api/research/route.ts`.
+- Tools available to the agent: `ingest_document`, `retrieve_chunks`, `generate_section`.
+- Always stream agent step updates to the frontend so the user can see progress in real time.
+
+## Components & UI
+- Use Tailwind CSS for all styling. No CSS modules, no inline styles.
+- Every component must handle three states: loading, error, and success.
+- No component should fetch data directly — data fetching belongs in API routes or server components.
+- Keep components small and single-purpose. If a component exceeds ~100 lines, split it.
+
+## Environment & Config
+- All secrets go in `.env.local`. Never hardcode API keys.
+- Required env vars: `OPENAI_API_KEY`, `PINECONE_API_KEY`, `PINECONE_INDEX`.
+- Always access env vars via `process.env.VAR_NAME` and validate at startup that they exist.
+
+## Error Handling
+- Every API route must return structured JSON errors with a `message` field.
+- Every async function must have a try/catch. Never let errors fail silently.
+- Show user-friendly error messages in the UI — never expose raw error objects.
+
+## Code Style
+- Use named exports for components, not default exports (except for Next.js pages).
+- Use `async/await`, never `.then()` chains.
+- Write a short JSDoc comment above every function in `lib/`.
+- No commented-out code in commits.
